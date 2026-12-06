@@ -14,27 +14,32 @@ for r in raw_input:
 '''
 Fuuuuuuuuuuuu nodes/graph/maps/something
 
-nodes: dict of sets. Key is node number, set is all connected nodes to that node
-
+nodes[]
+node  neighbours
+ v        v
 {n: {o, p, q, r}}
 
-n   - Node
-0-r - Connected nodes
+Input list does not have a full set of nodes listed on the right but all nodes appear
+if you look at the connected nodes on all the lines. Make a complete list of nodes,
+use them as the keys in the nodes[] dict. Fill out all the nodes[] entries with the
+set of all neighbours for each node.
 
-Input does not give complete list of connected nodes, but all connections are present.
-Make complete listof nodes
-After nodes dict is set up go through and make a complete set of connections for each node.
-???
-Start at any corner (2 connetions)
-Find an edge (all the 3 connection nodes forward the corner)
-Find each adjoining row until grid is complete (start at the precvious corner, look for connecting nodes up and back)
-find center
+Build a wall, make my CPU pay for it.
+
+Make a list of lists grid[][]
+
+Start at any corner put it at grid[0][0], follow any edge away from it, while placing
+node IDs in grid[x][0], until reaching the width of the grid. Move down a row, find
+the edge node that is below my first corner node, start atting node IDs to grid[][]
+do the same for the rest of the row, repeat until all the nodes are placed on the grid.
 
 0>1>2>3>4>5
-^ ^ ^ ^ ^ ^
+          v
+v---------/
 6>7>8>9>0>A
-...
-^ ^ ^ ^ ^ ^
+.
+.
+.
 U>V>W>X>Y>Z End
 
 maybe don't be a twit, dont search through nodes that have already been mapped to the grid, seaching should get faster
@@ -42,7 +47,7 @@ maybe don't be a twit, dont search through nodes that have already been mapped t
 
 missing_nodes = set()
 
-for n in nodes.keys():
+for n in nodes.keys(): # Complete the list of nodes
     for m in nodes[n]:
         if m not in nodes.keys(): # Find nodes not listed in original data
             missing_nodes.add(m)
@@ -50,7 +55,7 @@ for n in nodes.keys():
 for n in missing_nodes: # Add missing nodes to node list
     nodes[n] = set()
 
-for n in nodes.keys(): # For each node
+for n in nodes.keys(): # For each node complete the set of connected nodes
     for m in nodes.keys(): # Look for all connected nodes
         if n in nodes[m]:
             nodes[n].add(m) # Add connected node if found
@@ -78,8 +83,8 @@ for n in range(grid_size - 1): # Itterate over width of array
 
 # Find remaining rows
 for n in range(1, grid_size): # Start at the next row down
-    grid.append([])
-    for m in range(grid_size): # Move across that row
+    grid.append([]) # Moved down a row, add a new 'line' to the grid
+    for m in range(grid_size): # Move across the row
         for o in search_list: # Check remaining list for matches
             if grid[n-1][m] in nodes[o]: # When a node ID shows up in the search list it's next in the row
                 grid[n].append(o) # Add the ID to the grid
