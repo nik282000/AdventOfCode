@@ -15,32 +15,42 @@ for r in raw_input:
 '''
 Fuuuuuuuuuuuu nodes/graph/maps/something
 
-nodes: dict of sets. Key is node number, set is all connected nodes to that node
-
+nodes[]
+node  neighbours
+ v        v
 {n: {o, p, q, r}}
 
-n   - Node
-0-r - Connected nodes
+node_locations[]
+node  location
+ v     v
+{n, [x, y]}
 
-Input does not give complete list of connected nodes, but all connections are present.
-Make complete listof nodes
-After nodes dict is set up go through and make a complete set of connections for each node.
-???
-Start at any corner (2 connetions)
-Find an edge (all the 3 connection nodes forward the corner)
-Find each adjoining row until grid is complete (start at the precvious corner, look for connecting nodes up and back)
-find center
+Input list does not have a full set of nodes listed on the right but all nodes appear
+if you look at the connected nodes on all the lines. Make a complete list of nodes,
+use them as the keys in the nodes[] dict. Fill out all the nodes[] entries with the
+set of all neighbours for each node.
+
+Build a wall, make my CPU pay for it.
+
+Make a list of lists grid[][]
+
+Start at any corner put it at grid[0][0], follow any edge away from it, while placing
+node IDs in grid[x][0], until reaching the width of the grid. Move down a row, find
+the edge node that is below my first corner node, start atting node IDs to grid[][]
+do the same for the rest of the row, repeat until all the nodes are placed on the grid.
 
 0>1>2>3>4>5
-^ ^ ^ ^ ^ ^
+          v
+v---------/
 6>7>8>9>0>A
-...
-^ ^ ^ ^ ^ ^
+.
+.
+.
 U>V>W>X>Y>Z End
 
 maybe don't be a twit, dont search through nodes that have already been mapped to the grid, seaching should get faster
 
-Got the grid, now rotate/flip/translate to match some arbitraty orientation
+Got the grid, now rotate/flip/translate to match some arbitraty orientation: the target points
 
 Translate i, j: [x, y] > [x + i, y + j]
 
@@ -52,17 +62,16 @@ Rotate 180:    [x, y] > [-x, -y]
 Rotate 270 CW: [x, y] > [-y, x]
 
 for rotations(0, 90, 180, 720):
-    for flips(none, x, y):
-        get x,y distance between node 1 and target
-        manipulate node 2 and 3 locations
-        if nodes 2 and 3 match target locations:
-            manipulate puzzle node location and return
-        
+    for flips(0, 1, 2):
+        rotate/flip nodes 1, 2, 3
+            calc distance to target 1, 2, 3
+                if 1, 2, 3 all have the same offset then the rotation and flip is correct
+                offset is the final translation needed to find the puzzle point's location        
 '''
 
 missing_nodes = set()
 
-for n in nodes.keys():
+for n in nodes.keys(): # Complete the list of nodes
     for m in nodes[n]:
         if m not in nodes.keys(): # Find nodes not listed in original data
             missing_nodes.add(m)
@@ -100,7 +109,7 @@ for n in range(grid_size - 1): # Itterate over width of array
 
 # Find remaining rows
 for n in range(1, grid_size): # Start at the next row down
-    grid.append([])
+    grid.append([]) # Moved down a row, add a new 'line' to the grid
     for m in range(grid_size): # Move across that row
         for o in search_list: # Check remaining list for matches
             if grid[n-1][m] in nodes[o]: # When a node ID shows up in the search list it's next in the row
@@ -108,7 +117,7 @@ for n in range(1, grid_size): # Start at the next row down
                 node_locations[o] = [m - (grid_size // 2), n - (grid_size // 2)] # Offset for center on 0,0
                 search_list.remove(o) # Remove the ID from the search list
 
-def spin(v, x, y): #0-none, 1-90, 2-180, 3-270
+def spin(v, x, y): # Spins x,y around point 0,0. v = 0-none, 1-90, 2-180, 3-270
     match v:
         case 0:
             nx = x
@@ -124,7 +133,7 @@ def spin(v, x, y): #0-none, 1-90, 2-180, 3-270
             ny = x
     return [nx,ny]
 
-def flip(v, x, y): # Flip 0-none, 1-h flip, 2-v flip
+def flip(v, x, y): # Flip x,y across x=0 or y=0. v = 0-none, 1-horz flip, 2-vert flip
     match v:
         case 0:
             nx = x
@@ -137,7 +146,7 @@ def flip(v, x, y): # Flip 0-none, 1-h flip, 2-v flip
             ny = y * -1
     return [nx, ny]
 
-target = {}
+target = {} # Target points, trying to get my grid into this orientation and translation
 target["1"] = [47, 30]
 target["2"] = [29, 59]
 target["3"] = [56, 35]
@@ -150,7 +159,7 @@ for r in range(4): # So lazy, so ugly, y u no math?
         flipped_1 = flip(f, rotated_1[0], rotated_1[1]) # Flip points 1, 2, 3
         flipped_2 = flip(f, rotated_2[0], rotated_2[1])
         flipped_3 = flip(f, rotated_3[0], rotated_3[1])
-        dx1 = target["1"][0] - flipped_1[0] # Check displacement from target points
+        dx1 = target["1"][0] - flipped_1[0] # Calc the displacement from target points
         dy1 = target["1"][1] - flipped_1[1]
 
         dx2 = target["2"][0] - flipped_2[0]
@@ -160,10 +169,10 @@ for r in range(4): # So lazy, so ugly, y u no math?
         dy3 = target["3"][1] - flipped_3[1]
         # If all 3 points have the same displacement the rotation/flip is correct
         if dx1 == dx2 and dx2 == dx3 and dy1 == dy2 and dy2 == dy3:
-            break # got it, gtfo
+            break # got it, gtfo, r and f tell us how to orient the puzzle solution point
     if dx1 == dx2 and dx2 == dx3 and dy1 == dy2 and dy2 == dy3:
-        break # continue gtfoing
+        break # continue gtfoing, we need r and f
     
-rotated = spin(r, node_locations["2026"][0], node_locations["2026"][1]) # Rotate the puzzle point by the last try
-flipped = flip(f, rotated[0], rotated[1]) # FLip the puzzle point by the last try
+rotated = spin(r, node_locations["2026"][0], node_locations["2026"][1]) # Rotate the puzzle point by the last r
+flipped = flip(f, rotated[0], rotated[1]) # FLip the puzzle point by the last f
 print(flipped[0] + dx1, flipped[1] + dy1) # Translate the puzzle point, go have a beer
