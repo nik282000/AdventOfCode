@@ -24,9 +24,9 @@ acc = (instruction) (optional conditional)
 
 def evaluator(a, i): # Take in the accumulator value and an instruction string
     inst = i.split()
-    if "<" in i and int(inst[8]) < a: # If acc greater than value, don't exec
+    if "<" in i and int(inst[8]) <= a: # If acc greater than value, don't exec
         return a           
-    if ">" in i and int(inst[8]) > a: # If acc less than vlaue, dont exec
+    if ">" in i and int(inst[8]) >= a: # If acc less than vlaue, dont exec
         return a
 
     # No conditionals or condions are satisfied
